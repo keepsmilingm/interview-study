@@ -1,0 +1,170 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum QuestionType {
+  CONCEPT
+  CODING
+  SCENARIO
+  CHOICE
+}
+
+enum MasteryFeedback {
+  PERFECT
+  NORMAL
+  VAGUE
+  FORGOT
+}
+
+enum DraftStatus {
+  PENDING
+  PUBLISHED
+  REJECTED
+}
+
+enum CrawlerJobStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  displayName  String
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Module {
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  description String     @db.VarChar(500)
+  color       String
+  sort        Int        @default(0)
+  questions   Question[]
+  drafts      QuestionDraft[]
+  crawlerSources CrawlerSource[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Question {
+  id          String               @id @default(cuid())
+  title       String
+  content     String               @db.Text
+  answer      String               @db.Text
+  analysis    String               @db.Text
+  moduleId    String
+  module      Module               @relation(fields: [moduleId], references: [id])
+  tags        Json
+  difficulty  Difficulty
+  type        QuestionType
+  codeBlocks  Json
+  followUps   Json
+  isHot       Boolean              @default(false)
+  source      String?              @db.VarChar(300)
+  records     UserQuestionRecord[]
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  @@index([moduleId])
+}
+
+model QuestionDraft {
+  id          String      @id @default(cuid())
+  title       String
+  content     String      @db.Text
+  answer      String      @db.Text
+  analysis    String      @db.Text
+  moduleId    String
+  module      Module      @relation(fields: [moduleId], references: [id])
+  tags        Json
+  difficulty  Difficulty
+  type        QuestionType
+  codeBlocks  Json
+  followUps   Json
+  isHot       Boolean     @default(false)
+  source      String?     @db.VarChar(300)
+  status      DraftStatus @default(PENDING)
+  publishedQuestionId String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([moduleId])
+  @@index([status])
+}
+
+model CrawlerSource {
+  id          String       @id @default(cuid())
+  name        String
+  url         String       @db.VarChar(1000)
+  moduleId    String
+  module      Module       @relation(fields: [moduleId], references: [id])
+  enabled     Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  jobs        CrawlerJob[]
+
+  @@index([moduleId])
+}
+
+model CrawlerJob {
+  id             String           @id @default(cuid())
+  sourceId       String?
+  source         CrawlerSource?   @relation(fields: [sourceId], references: [id])
+  url            String           @db.VarChar(1000)
+  status         CrawlerJobStatus @default(PENDING)
+  message        String?          @db.VarChar(1000)
+  extractedCount Int              @default(0)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([sourceId])
+  @@index([status])
+}
+
+model ReviewRule {
+  id          String   @id @default(cuid())
+  name        String
+  offsetValue Int
+  offsetUnit  String
+  enabled     Boolean  @default(true)
+  sort        Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model UserQuestionRecord {
+  id             String          @id @default(cuid())
+  userId         String
+  questionId     String
+  question       Question        @relation(fields: [questionId], references: [id])
+  masteryLevel   Int             @default(0)
+  reviewStage    Int             @default(0)
+  wrongCount     Int             @default(0)
+  correctCount   Int             @default(0)
+  favorite       Boolean         @default(false)
+  lastFeedback   MasteryFeedback?
+  firstLearnedAt DateTime        @default(now())
+  lastReviewedAt DateTime?
+  nextReviewAt   DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@unique([userId, questionId])
+  @@index([userId, nextReviewAt])
+}

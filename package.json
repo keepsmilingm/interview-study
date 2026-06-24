@@ -1,0 +1,13 @@
+{
+  "name": "interview-study",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace apps/api run start:dev",
+    "dev:web": "npm --workspace apps/web run dev",
+    "test": "npm --workspaces --if-present test",
+    "build": "npm --workspaces --if-present build"
+  }
+}
