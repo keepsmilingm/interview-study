@@ -7,8 +7,7 @@
 - 前端：Umi Max、React、TypeScript、Ant Design 5、ProComponents
 - 后端：NestJS、Prisma
 - 数据库：MySQL
-- 当前用户：第一版使用 `demo-user` 跑通单用户学习闭环
-- 登录：后端提供轻量注册 / 登录，前端保存当前用户 id 并通过 `x-user-id` 隔离学习记录
+- 登录：轻量注册 / 登录，前端通过 `x-user-id` 隔离学习记录
 
 ## 功能范围
 
@@ -24,7 +23,6 @@
 - 自动抓取：支持保存抓取源、临时抓取 URL、生成待审核草稿和任务记录
 - 登录注册：支持轻量学习账号，默认种子用户 `demo / demo123`
 - 主题：浅色 / 深色切换，主题色切换
-- 后端 API：题库、模块、随机题、答题反馈、复习任务、复习规则、仪表盘
 
 ## 本地启动
 
@@ -55,7 +53,7 @@ DATABASE_URL="mysql://root:password@localhost:3306/interview_study"
 PORT=3001
 ```
 
-### 3. 生成表结构和种子题库
+### 3. 生成表结构和种子数据
 
 ```bash
 npm --workspace apps/api run prisma:generate
@@ -63,12 +61,26 @@ npm --workspace apps/api run prisma:migrate
 npm --workspace apps/api run seed
 ```
 
-种子数据会创建：
+种子数据会创建默认账号 `demo / demo123`、默认艾宾浩斯复习时间点和初始前端面试题库。
 
-- 默认账号：`demo`
-- 默认密码：`demo123`
-- 默认艾宾浩斯复习时间点
-- 初始前端面试题库
+### 4. 启动服务
+
+```bash
+npm run dev:api
+npm run dev:web
+```
+
+后端地址：
+
+```txt
+http://localhost:3001/api
+```
+
+前端默认地址以 Umi 输出为准，通常是：
+
+```txt
+http://localhost:8000
+```
 
 ## 自动抓取题库
 
@@ -90,37 +102,7 @@ npm --workspace apps/api run seed
 - 生成的题目只进入 `/admin/drafts` 待审核池。
 - 自动生成的答案会标记为“待人工完善”，需要人工补充后再发布。
 
-抓取适合这些来源：
-
-- 团队内部前端面试题文档
-- 公开的题目索引页
-- 你确认可以使用的技术资料页面
-
 不建议直接抓取未经授权的大段文章内容。正式发布前请检查来源、重复题和答案质量。
-
-### 4. 启动后端
-
-```bash
-npm run dev:api
-```
-
-后端地址：
-
-```txt
-http://localhost:3001/api
-```
-
-### 5. 启动前端
-
-```bash
-npm run dev:web
-```
-
-前端默认地址以 Umi 输出为准，通常是：
-
-```txt
-http://localhost:8000
-```
 
 ## 验证命令
 
@@ -133,7 +115,6 @@ npm --workspace apps/web run build
 
 ## 后续建议
 
-- 加登录体系，把 `demo-user` 替换为真实用户。
 - 把轻量登录升级为 JWT / Session，并增加管理员角色。
 - 增加 Markdown / Excel 批量导入。
 - 代码展示升级为 Shiki 高亮或 Monaco 在线练习。
